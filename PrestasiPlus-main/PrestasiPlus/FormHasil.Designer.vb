@@ -42,7 +42,7 @@ Partial Class FormHasil
         'cmbPeriode
         '
         Me.cmbPeriode.FormattingEnabled = True
-        Me.cmbPeriode.Location = New System.Drawing.Point(253, 28)
+        Me.cmbPeriode.Location = New System.Drawing.Point(566, 28)
         Me.cmbPeriode.Name = "cmbPeriode"
         Me.cmbPeriode.Size = New System.Drawing.Size(222, 24)
         Me.cmbPeriode.TabIndex = 0
@@ -50,16 +50,16 @@ Partial Class FormHasil
         'dgvHasil
         '
         Me.dgvHasil.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
-        Me.dgvHasil.Location = New System.Drawing.Point(113, 58)
+        Me.dgvHasil.Location = New System.Drawing.Point(12, 58)
         Me.dgvHasil.Name = "dgvHasil"
         Me.dgvHasil.RowHeadersWidth = 51
         Me.dgvHasil.RowTemplate.Height = 24
-        Me.dgvHasil.Size = New System.Drawing.Size(362, 150)
+        Me.dgvHasil.Size = New System.Drawing.Size(776, 150)
         Me.dgvHasil.TabIndex = 1
         '
         'btnExportExcel
         '
-        Me.btnExportExcel.Location = New System.Drawing.Point(308, 214)
+        Me.btnExportExcel.Location = New System.Drawing.Point(621, 214)
         Me.btnExportExcel.Name = "btnExportExcel"
         Me.btnExportExcel.Size = New System.Drawing.Size(97, 23)
         Me.btnExportExcel.TabIndex = 2
@@ -68,7 +68,7 @@ Partial Class FormHasil
         '
         'btnPrint
         '
-        Me.btnPrint.Location = New System.Drawing.Point(411, 214)
+        Me.btnPrint.Location = New System.Drawing.Point(724, 214)
         Me.btnPrint.Name = "btnPrint"
         Me.btnPrint.Size = New System.Drawing.Size(64, 23)
         Me.btnPrint.TabIndex = 3
@@ -81,13 +81,13 @@ Partial Class FormHasil
         Me.chartTop10.ChartAreas.Add(ChartArea1)
         Legend1.Name = "Legend1"
         Me.chartTop10.Legends.Add(Legend1)
-        Me.chartTop10.Location = New System.Drawing.Point(113, 248)
+        Me.chartTop10.Location = New System.Drawing.Point(12, 248)
         Me.chartTop10.Name = "chartTop10"
         Series1.ChartArea = "ChartArea1"
         Series1.Legend = "Legend1"
         Series1.Name = "Series1"
         Me.chartTop10.Series.Add(Series1)
-        Me.chartTop10.Size = New System.Drawing.Size(362, 171)
+        Me.chartTop10.Size = New System.Drawing.Size(776, 171)
         Me.chartTop10.TabIndex = 4
         Me.chartTop10.Text = "Chart1"
         '
@@ -102,7 +102,7 @@ Partial Class FormHasil
         '
         'btnShowChart
         '
-        Me.btnShowChart.Location = New System.Drawing.Point(113, 214)
+        Me.btnShowChart.Location = New System.Drawing.Point(12, 214)
         Me.btnShowChart.Name = "btnShowChart"
         Me.btnShowChart.Size = New System.Drawing.Size(97, 23)
         Me.btnShowChart.TabIndex = 6
@@ -111,7 +111,7 @@ Partial Class FormHasil
         '
         'btnRefresh
         '
-        Me.btnRefresh.Location = New System.Drawing.Point(113, 425)
+        Me.btnRefresh.Location = New System.Drawing.Point(12, 425)
         Me.btnRefresh.Name = "btnRefresh"
         Me.btnRefresh.Size = New System.Drawing.Size(97, 23)
         Me.btnRefresh.TabIndex = 7
@@ -121,7 +121,7 @@ Partial Class FormHasil
         'lblPeriode
         '
         Me.lblPeriode.AutoSize = True
-        Me.lblPeriode.Location = New System.Drawing.Point(337, 425)
+        Me.lblPeriode.Location = New System.Drawing.Point(301, 425)
         Me.lblPeriode.Name = "lblPeriode"
         Me.lblPeriode.Size = New System.Drawing.Size(48, 16)
         Me.lblPeriode.TabIndex = 8
@@ -130,7 +130,7 @@ Partial Class FormHasil
         'lblTotalSiswa
         '
         Me.lblTotalSiswa.AutoSize = True
-        Me.lblTotalSiswa.Location = New System.Drawing.Point(250, 425)
+        Me.lblTotalSiswa.Location = New System.Drawing.Point(175, 425)
         Me.lblTotalSiswa.Name = "lblTotalSiswa"
         Me.lblTotalSiswa.Size = New System.Drawing.Size(48, 16)
         Me.lblTotalSiswa.TabIndex = 9

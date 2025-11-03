@@ -10,6 +10,7 @@ Public Class FormLogin
     Private db As DatabaseConnection
 
     Private Sub FormLogin_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+
         db = DatabaseConnection.Instance
 
         ' Make Enter key trigger login

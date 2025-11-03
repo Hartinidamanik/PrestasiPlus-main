@@ -1,8 +1,9 @@
 ﻿Imports System.Windows.Forms
 Imports System.IO
+Imports MySql.Data.MySqlClient
 
 ' ============================================
-' FORM HITUNG TOPSIS - Robust, with logging and better error handling
+' FORM HITUNG TOPSIS - Robust, with logging and explicit DB save (includes tanggal_hitung)
 ' ============================================
 Public Class FormHitung
     Private penilaianDAL As New PenilaianDAL()
@@ -153,9 +154,9 @@ Public Class FormHitung
             progressBar.Value = 70
             Application.DoEvents()
 
-            ' Save results (wrapped in DAL)
+            ' Save results explicitly including tanggal_hitung to avoid DB default issues
             Try
-                If hasilDAL.SaveResults(hasilList) Then
+                If SaveResultsWithTanggal(hasilList) Then
                     progressBar.Value = 100
                     lblStatus.Text = "Selesai!"
                     ' Show detail perhitungan
@@ -187,6 +188,59 @@ Public Class FormHitung
             lblStatus.Visible = False
         End Try
     End Sub
+
+    ' Save results explicitly setting tanggal_hitung = CURRENT_DATE to avoid "no default value" errors.
+    Private Function SaveResultsWithTanggal(hasilList As List(Of HasilTOPSIS)) As Boolean
+        If hasilList Is Nothing OrElse hasilList.Count = 0 Then
+            Throw New ArgumentException("hasilList is empty")
+        End If
+
+        Dim periode As String = hasilList(0).Periode
+
+        Try
+            Dim db As DatabaseConnection = DatabaseConnection.Instance
+            Using conn As MySqlConnection = db.GetConnection()
+                conn.Open()
+                Using tran = conn.BeginTransaction()
+                    ' Delete old results for periode
+                    Using cmdDel As New MySqlCommand("DELETE FROM hasil_topsis WHERE periode = @periode", conn, tran)
+                        cmdDel.Parameters.AddWithValue("@periode", periode)
+                        cmdDel.ExecuteNonQuery()
+                    End Using
+
+                    ' Insert new results and explicitly set tanggal_hitung = CURRENT_DATE
+                    Dim sql As String = "INSERT INTO hasil_topsis (id_siswa, skor_preferensi, ranking, periode, tanggal_hitung) " &
+                                        "VALUES (@siswa, @skor, @rank, @periode, @tanggal)"
+                    Using cmdIns As New MySqlCommand(sql, conn, tran)
+                        cmdIns.Parameters.Add("@siswa", MySqlDbType.Int32)
+                        cmdIns.Parameters.Add("@skor", MySqlDbType.Decimal).Precision = 10
+                        cmdIns.Parameters.Add("@rank", MySqlDbType.Int32)
+                        cmdIns.Parameters.Add("@periode", MySqlDbType.VarChar)
+                        cmdIns.Parameters.Add("@tanggal", MySqlDbType.Date)
+
+                        Dim tanggalNow As Date = Date.Today
+
+                        For Each h In hasilList
+                            cmdIns.Parameters("@siswa").Value = h.IdSiswa
+                            cmdIns.Parameters("@skor").Value = h.SkorPreferensi
+                            cmdIns.Parameters("@rank").Value = h.Ranking
+                            cmdIns.Parameters("@periode").Value = h.Periode
+                            cmdIns.Parameters("@tanggal").Value = tanggalNow
+                            cmdIns.ExecuteNonQuery()
+                        Next
+                    End Using
+
+                    tran.Commit()
+                End Using
+            End Using
+
+            Return True
+        Catch ex As Exception
+            ' Log and rethrow for caller to show friendly message
+            LogError(ex)
+            Throw New Exception("Database error when saving hasil_topsis: " & ex.Message, ex)
+        End Try
+    End Function
 
     Private Sub btnLihatDetail_Click(sender As Object, e As EventArgs) Handles btnLihatDetail.Click
         If dgvDetailTOPSIS.Rows.Count = 0 Then
