@@ -174,104 +174,7 @@ Public Class KriteriaDAL
     Public Function GetTotalBobot() As Decimal
         Dim query As String = "SELECT SUM(bobot) FROM master_kriteria"
         Dim result = db.ExecuteScalar(query)
-        Return If(IsDBNull(result), 0, CDec(result))
-    End Function
-End Class
-
-' ============================================
-' DATA ACCESS LAYER - PENILAIAN
-' ============================================
-Public Class PenilaianDAL
-    Private db As DatabaseConnection
-
-    Public Sub New()
-        db = DatabaseConnection.Instance
-    End Sub
-
-    Public Function GetAll() As List(Of Penilaian)
-        Dim list As New List(Of Penilaian)
-        Dim query As String = "SELECT p.*, s.nisn, s.nama_siswa, s.kelas " &
-                             "FROM penilaian_siswa p " &
-                             "INNER JOIN master_siswa s ON p.id_siswa = s.id_siswa " &
-                             "ORDER BY s.nama_siswa"
-        Dim dt As DataTable = db.ExecuteReader(query)
-
-        For Each row As DataRow In dt.Rows
-            Dim p As New Penilaian With {
-                .IdPenilaian = CInt(row("id_penilaian")),
-                .IdSiswa = CInt(row("id_siswa")),
-                .NilaiAkademik = CInt(row("nilai_akademik")),
-                .NilaiKeaktifan = CInt(row("nilai_keaktifan")),
-                .NilaiDisiplin = CInt(row("nilai_disiplin")),
-                .TanggalPenilaian = CDate(row("tanggal_penilaian")),
-                .NISN = row("nisn").ToString(),
-                .NamaSiswa = row("nama_siswa").ToString(),
-                .Kelas = row("kelas").ToString()
-            }
-            list.Add(p)
-        Next
-
-        Return list
-    End Function
-
-    Public Function GetBySiswaId(idSiswa As Integer) As Penilaian
-        Dim query As String = "SELECT * FROM penilaian_siswa WHERE id_siswa = @id"
-        Dim params() As MySqlParameter = {New MySqlParameter("@id", idSiswa)}
-        Dim dt As DataTable = db.ExecuteReader(query, params)
-
-        If dt.Rows.Count > 0 Then
-            Dim row As DataRow = dt.Rows(0)
-            Return New Penilaian With {
-                .IdPenilaian = CInt(row("id_penilaian")),
-                .IdSiswa = CInt(row("id_siswa")),
-                .NilaiAkademik = CInt(row("nilai_akademik")),
-                .NilaiKeaktifan = CInt(row("nilai_keaktifan")),
-                .NilaiDisiplin = CInt(row("nilai_disiplin")),
-                .TanggalPenilaian = CDate(row("tanggal_penilaian"))
-            }
-        End If
-
-        Return Nothing
-    End Function
-
-    Public Function Insert(penilaian As Penilaian) As Boolean
-        Dim query As String = "INSERT INTO penilaian_siswa (id_siswa, nilai_akademik, nilai_keaktifan, " &
-                             "nilai_disiplin, tanggal_penilaian) VALUES (@siswa, @akademik, @keaktifan, @disiplin, @tanggal)"
-        Dim params() As MySqlParameter = {
-            New MySqlParameter("@siswa", penilaian.IdSiswa),
-            New MySqlParameter("@akademik", penilaian.NilaiAkademik),
-            New MySqlParameter("@keaktifan", penilaian.NilaiKeaktifan),
-            New MySqlParameter("@disiplin", penilaian.NilaiDisiplin),
-            New MySqlParameter("@tanggal", penilaian.TanggalPenilaian)
-        }
-        Return db.ExecuteNonQuery(query, params) > 0
-    End Function
-
-    Public Function Update(penilaian As Penilaian) As Boolean
-        Dim query As String = "UPDATE penilaian_siswa SET nilai_akademik=@akademik, nilai_keaktifan=@keaktifan, " &
-                             "nilai_disiplin=@disiplin WHERE id_penilaian=@id"
-        Dim params() As MySqlParameter = {
-            New MySqlParameter("@id", penilaian.IdPenilaian),
-            New MySqlParameter("@akademik", penilaian.NilaiAkademik),
-            New MySqlParameter("@keaktifan", penilaian.NilaiKeaktifan),
-            New MySqlParameter("@disiplin", penilaian.NilaiDisiplin)
-        }
-        Return db.ExecuteNonQuery(query, params) > 0
-    End Function
-
-    Public Function Delete(id As Integer) As Boolean
-        Dim query As String = "DELETE FROM penilaian_siswa WHERE id_penilaian = @id"
-        Dim params() As MySqlParameter = {New MySqlParameter("@id", id)}
-        Return db.ExecuteNonQuery(query, params) > 0
-    End Function
-
-    Public Function IsPenilaianExists(idSiswa As Integer, Optional excludeId As Integer = 0) As Boolean
-        Dim query As String = "SELECT COUNT(*) FROM penilaian_siswa WHERE id_siswa = @siswa AND id_penilaian != @exclude"
-        Dim params() As MySqlParameter = {
-            New MySqlParameter("@siswa", idSiswa),
-            New MySqlParameter("@exclude", excludeId)
-        }
-        Return CInt(db.ExecuteScalar(query, params)) > 0
+        Return If(IsDBNull(result), 0D, CDec(result))
     End Function
 End Class
 
@@ -291,15 +194,22 @@ Public Class HasilTOPSISDAL
             Dim periode As String = hasilList(0).Periode
             ClearResultsByPeriode(periode)
 
-            ' Insert hasil baru
+            ' Insert hasil baru dengan DECIMAL precision
             For Each hasil In hasilList
-                Dim query As String = "INSERT INTO hasil_topsis (id_siswa, skor_preferensi, ranking, periode) " &
-                                     "VALUES (@siswa, @skor, @rank, @periode)"
+                Dim query As String = "INSERT INTO hasil_topsis (id_siswa, skor_preferensi, ranking, periode, tanggal_hitung) " &
+                                     "VALUES (@siswa, @skor, @rank, @periode, @tanggal)"
+
+                Dim paramSkor As New MySqlParameter("@skor", MySqlDbType.Decimal)
+                paramSkor.Precision = 20
+                paramSkor.Scale = 6
+                paramSkor.Value = Math.Round(hasil.SkorPreferensi, 6, MidpointRounding.AwayFromZero)
+
                 Dim params() As MySqlParameter = {
                     New MySqlParameter("@siswa", hasil.IdSiswa),
-                    New MySqlParameter("@skor", hasil.SkorPreferensi),
+                    paramSkor,
                     New MySqlParameter("@rank", hasil.Ranking),
-                    New MySqlParameter("@periode", hasil.Periode)
+                    New MySqlParameter("@periode", hasil.Periode),
+                    New MySqlParameter("@tanggal", hasil.TanggalHitung)
                 }
                 db.ExecuteNonQuery(query, params)
             Next

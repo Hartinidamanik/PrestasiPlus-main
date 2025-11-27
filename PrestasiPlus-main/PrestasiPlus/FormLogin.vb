@@ -23,59 +23,6 @@ Public Class FormLogin
     End Sub
 
     ' Login button: validate, query DB, open main form
-    Private Sub btnLogin_Click(sender As Object, e As EventArgs) Handles btnLogin.Click
-        Try
-            Dim username = txtUsername.Text.Trim()
-            Dim password = txtPassword.Text ' plain text as requested
-
-            If String.IsNullOrEmpty(username) Then
-                MessageBox.Show("Masukkan username.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-                txtUsername.Focus()
-                Return
-            End If
-
-            If String.IsNullOrEmpty(password) Then
-                MessageBox.Show("Masukkan password.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-                txtPassword.Focus()
-                Return
-            End If
-
-            ' Query user from `users` table (matching your DB schema)
-            Dim query As String = "SELECT * FROM users WHERE username = @u AND password = @p LIMIT 1"
-            Dim params() As MySqlParameter = {
-                New MySqlParameter("@u", username),
-                New MySqlParameter("@p", password)
-            }
-
-            Dim dt As DataTable = db.ExecuteReader(query, params)
-
-            If dt.Rows.Count = 0 Then
-                MessageBox.Show("Username atau password salah.", "Login Gagal", MessageBoxButtons.OK, MessageBoxIcon.Error)
-                txtPassword.SelectAll()
-                txtPassword.Focus()
-                Return
-            End If
-
-            ' Build User object and set session
-            Dim row As DataRow = dt.Rows(0)
-            Dim user As New User() With {
-                .IdUser = If(IsDBNull(row("id_user")), 0, CInt(row("id_user"))),
-                .Username = row("username").ToString(),
-                .Password = row("password").ToString(),
-                .Role = If(row.Table.Columns.Contains("role") AndAlso Not IsDBNull(row("role")), row("role").ToString(), String.Empty)
-            }
-
-            Session.CurrentUser = user
-
-            ' Open main form
-            Dim frm As New FormMain()
-            frm.Show()
-            Me.Hide()
-
-        Catch ex As Exception
-            MessageBox.Show("Error login: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
-        End Try
-    End Sub
 
     ' Simple registration flow using InputBox — creates a record in users (username + password only)
     Private Sub linkRegister_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs) Handles linkRegister.LinkClicked
@@ -129,4 +76,87 @@ Public Class FormLogin
         End If
         Return MyBase.ProcessCmdKey(msg, keyData)
     End Function
+
+    Private Sub Label1_Click(sender As Object, e As EventArgs)
+
+    End Sub
+
+    Private Sub Label3_Click(sender As Object, e As EventArgs)
+
+    End Sub
+
+    Private Sub Label3_Click_1(sender As Object, e As EventArgs)
+
+    End Sub
+
+    Private Sub txtUsername_TextChanged(sender As Object, e As EventArgs) Handles txtUsername.TextChanged
+
+    End Sub
+
+    Private Sub txtPassword_TextChanged(sender As Object, e As EventArgs) Handles txtPassword.TextChanged
+
+    End Sub
+
+    Private Sub Label2_Click(sender As Object, e As EventArgs)
+
+    End Sub
+
+    Private Sub btnLogin_Click(sender As Object, e As EventArgs) Handles btnLogin.Click
+        Try
+            Dim username = txtUsername.Text.Trim()
+            Dim password = txtPassword.Text ' plain text as requested
+
+            If String.IsNullOrEmpty(username) Then
+                MessageBox.Show("Masukkan username.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                txtUsername.Focus()
+                Return
+            End If
+
+            If String.IsNullOrEmpty(password) Then
+                MessageBox.Show("Masukkan password.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                txtPassword.Focus()
+                Return
+            End If
+
+            ' Query user from `users` table (matching your DB schema)
+            Dim query As String = "SELECT * FROM users WHERE username = @u AND password = @p LIMIT 1"
+            Dim params() As MySqlParameter = {
+                New MySqlParameter("@u", username),
+                New MySqlParameter("@p", password)
+            }
+
+            Dim dt As DataTable = db.ExecuteReader(query, params)
+
+            If dt.Rows.Count = 0 Then
+                MessageBox.Show("Username atau password salah.", "Login Gagal", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                txtPassword.SelectAll()
+                txtPassword.Focus()
+                Return
+            End If
+
+            ' Build User object and set session
+            Dim row As DataRow = dt.Rows(0)
+            Dim user As New User() With {
+                .IdUser = If(IsDBNull(row("id_user")), 0, CInt(row("id_user"))),
+                .Username = row("username").ToString(),
+                .Password = row("password").ToString(),
+                .Role = If(row.Table.Columns.Contains("role") AndAlso Not IsDBNull(row("role")), row("role").ToString(), String.Empty)
+            }
+
+            Session.CurrentUser = user
+
+            ' Open main form
+            Dim frm As New FormMain()
+            frm.Show()
+            Me.Hide()
+
+        Catch ex As Exception
+            MessageBox.Show("Error login: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        End Try
+
+    End Sub
+
+    Private Sub LinkLabel1_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs) Handles LinkLabel1.LinkClicked
+        Me.Close()
+    End Sub
 End Class

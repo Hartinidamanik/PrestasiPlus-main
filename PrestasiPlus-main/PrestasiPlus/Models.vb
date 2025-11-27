@@ -55,14 +55,14 @@ Public Class Kriteria
 End Class
 
 ' ============================================
-' MODEL: Penilaian
+' MODEL: Penilaian - FIXED: Integer → Decimal
 ' ============================================
 Public Class Penilaian
     Public Property IdPenilaian As Integer
     Public Property IdSiswa As Integer
-    Public Property NilaiAkademik As Integer
-    Public Property NilaiKeaktifan As Integer
-    Public Property NilaiDisiplin As Integer
+    Public Property NilaiAkademik As Decimal  ' ✅ FIXED: Integer → Decimal
+    Public Property NilaiKeaktifan As Decimal ' ✅ FIXED: Integer → Decimal
+    Public Property NilaiDisiplin As Decimal  ' ✅ FIXED: Integer → Decimal
     Public Property TanggalPenilaian As Date
 
     ' Extended Properties untuk Display
@@ -74,7 +74,7 @@ Public Class Penilaian
         TanggalPenilaian = Date.Today
     End Sub
 
-    Public Sub New(idSiswa As Integer, akademik As Integer, keaktifan As Integer, disiplin As Integer)
+    Public Sub New(idSiswa As Integer, akademik As Decimal, keaktifan As Decimal, disiplin As Decimal)
         Me.IdSiswa = idSiswa
         Me.NilaiAkademik = akademik
         Me.NilaiKeaktifan = keaktifan
@@ -82,20 +82,20 @@ Public Class Penilaian
         Me.TanggalPenilaian = Date.Today
     End Sub
 
-    ' Get Array Nilai untuk Perhitungan - FIXED
-    Public Function GetNilaiArray() As List(Of Integer)
-        Return New List(Of Integer) From {NilaiAkademik, NilaiKeaktifan, NilaiDisiplin}
+    ' ✅ FIXED: Return Decimal instead of Integer
+    Public Function GetNilaiArray() As List(Of Decimal)
+        Return New List(Of Decimal) From {NilaiAkademik, NilaiKeaktifan, NilaiDisiplin}
     End Function
 
-    ' Validasi Nilai
+    ' ✅ FIXED: Validasi untuk Decimal
     Public Function IsValid() As Boolean
-        Return NilaiAkademik >= 0 AndAlso NilaiAkademik <= 100 AndAlso
-               NilaiKeaktifan >= 0 AndAlso NilaiKeaktifan <= 100 AndAlso
-               NilaiDisiplin >= 0 AndAlso NilaiDisiplin <= 100
+        Return NilaiAkademik >= 0D AndAlso NilaiAkademik <= 100D AndAlso
+               NilaiKeaktifan >= 0D AndAlso NilaiKeaktifan <= 100D AndAlso
+               NilaiDisiplin >= 0D AndAlso NilaiDisiplin <= 100D
     End Function
 
     Public Overrides Function ToString() As String
-        Return $"Akademik: {NilaiAkademik}, Keaktifan: {NilaiKeaktifan}, Disiplin: {NilaiDisiplin}"
+        Return $"Akademik: {NilaiAkademik:N13}, Keaktifan: {NilaiKeaktifan:N13}, Disiplin: {NilaiDisiplin:N13}"
     End Function
 End Class
 
@@ -166,8 +166,8 @@ Public Class TOPSISData
     Public Property IdSiswa As Integer
     Public Property NamaSiswa As String
 
-    ' FIXED: Use List instead of Array
-    Public Property NilaiList As List(Of Integer)
+    ' ✅ FIXED: List(Of Integer) → List(Of Decimal)
+    Public Property NilaiList As List(Of Decimal)
     Public Property MatriksNormalisasi As List(Of Decimal)
     Public Property MatriksTerbobot As List(Of Decimal)
 
@@ -176,23 +176,24 @@ Public Class TOPSISData
     Public Property SkorPreferensi As Decimal
 
     Public Sub New()
-        NilaiList = New List(Of Integer)
+        NilaiList = New List(Of Decimal)
         MatriksNormalisasi = New List(Of Decimal)
         MatriksTerbobot = New List(Of Decimal)
     End Sub
 
-    Public Sub New(idSiswa As Integer, nama As String, nilaiList As List(Of Integer))
+    ' ✅ FIXED: Constructor dengan List(Of Decimal)
+    Public Sub New(idSiswa As Integer, nama As String, nilaiList As List(Of Decimal))
         Me.IdSiswa = idSiswa
         Me.NamaSiswa = nama
-        Me.NilaiList = New List(Of Integer)(nilaiList)
+        Me.NilaiList = New List(Of Decimal)(nilaiList)
 
         ' Initialize normalized and weighted matrices
         MatriksNormalisasi = New List(Of Decimal)
         MatriksTerbobot = New List(Of Decimal)
 
         For i As Integer = 0 To nilaiList.Count - 1
-            MatriksNormalisasi.Add(0)
-            MatriksTerbobot.Add(0)
+            MatriksNormalisasi.Add(0D)
+            MatriksTerbobot.Add(0D)
         Next
     End Sub
 

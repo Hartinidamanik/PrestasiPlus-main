@@ -51,18 +51,55 @@
     <ApplicationIcon>+ %281%29.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="ClosedXML, Version=0.105.0.0, Culture=neutral, PublicKeyToken=fd1eb21b62ae805b, processorArchitecture=MSIL">
+      <HintPath>..\packages\ClosedXML.0.105.0\lib\netstandard2.0\ClosedXML.dll</HintPath>
+    </Reference>
+    <Reference Include="ClosedXML.Parser, Version=1.0.0.0, Culture=neutral, PublicKeyToken=1d5f7376574c51ec, processorArchitecture=MSIL">
+      <HintPath>..\packages\ClosedXML.Parser.2.0.0\lib\netstandard2.0\ClosedXML.Parser.dll</HintPath>
+    </Reference>
     <Reference Include="CrystalDecisions.CrystalReports.Engine, Version=13.0.4000.0, Culture=neutral, PublicKeyToken=692fbea5521e1304, processorArchitecture=MSIL" />
     <Reference Include="CrystalDecisions.ReportSource, Version=13.0.4000.0, Culture=neutral, PublicKeyToken=692fbea5521e1304" />
     <Reference Include="CrystalDecisions.Shared, Version=13.0.4000.0, Culture=neutral, PublicKeyToken=692fbea5521e1304" />
     <Reference Include="CrystalDecisions.Windows.Forms, Version=13.0.4000.0, Culture=neutral, PublicKeyToken=692fbea5521e1304, processorArchitecture=MSIL" />
+    <Reference Include="DocumentFormat.OpenXml, Version=3.1.1.0, Culture=neutral, PublicKeyToken=8fb06cb64d019a17, processorArchitecture=MSIL">
+      <HintPath>..\packages\DocumentFormat.OpenXml.3.1.1\lib\net46\DocumentFormat.OpenXml.dll</HintPath>
+    </Reference>
+    <Reference Include="DocumentFormat.OpenXml.Framework, Version=3.1.1.0, Culture=neutral, PublicKeyToken=8fb06cb64d019a17, processorArchitecture=MSIL">
+      <HintPath>..\packages\DocumentFormat.OpenXml.Framework.3.1.1\lib\net46\DocumentFormat.OpenXml.Framework.dll</HintPath>
+    </Reference>
+    <Reference Include="ExcelNumberFormat, Version=1.1.0.0, Culture=neutral, PublicKeyToken=23c6f5d73be07eca, processorArchitecture=MSIL">
+      <HintPath>..\packages\ExcelNumberFormat.1.1.0\lib\net20\ExcelNumberFormat.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Bcl.HashCode, Version=1.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Bcl.HashCode.1.1.1\lib\net461\Microsoft.Bcl.HashCode.dll</HintPath>
+    </Reference>
     <Reference Include="MySql.Data, Version=6.9.11.0, Culture=neutral, PublicKeyToken=c5687fc88969c44d, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>C:\Program Files (x86)\MySQL\MySQL Connector Net 6.9.11\Assemblies\v4.5\MySql.Data.dll</HintPath>
     </Reference>
+    <Reference Include="RBush, Version=4.0.0.0, Culture=neutral, PublicKeyToken=c77e27b81f4d0187, processorArchitecture=MSIL">
+      <HintPath>..\packages\RBush.Signed.4.0.0\lib\net47\RBush.dll</HintPath>
+    </Reference>
+    <Reference Include="SixLabors.Fonts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=d998eea7b14cab13, processorArchitecture=MSIL">
+      <HintPath>..\packages\SixLabors.Fonts.1.0.0\lib\netstandard2.0\SixLabors.Fonts.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
+    <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
+    </Reference>
     <Reference Include="System.Data" />
     <Reference Include="System.Deployment" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Numerics.Vectors, Version=4.1.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Numerics.Vectors.4.5.0\lib\net46\System.Numerics.Vectors.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=4.0.6.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.4.7.0\lib\netstandard2.0\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    </Reference>
     <Reference Include="System.Web" />
     <Reference Include="System.Web.Services" />
     <Reference Include="System.Windows.Forms" />
@@ -72,6 +109,7 @@
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="System.Net.Http" />
+    <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
     <Import Include="Microsoft.VisualBasic" />
@@ -161,6 +199,13 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
+    <Compile Include="PenilaianDAL.Designer.vb">
+      <DependentUpon>PenilaianDAL.vb</DependentUpon>
+    </Compile>
+    <Compile Include="PenilaianDAL.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="StyleHelper.vb" />
     <Compile Include="TOPSISCalculator.Designer.vb">
       <DependentUpon>TOPSISCalculator.vb</DependentUpon>
     </Compile>
@@ -211,6 +256,46 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="+ %281%29.ico" />
+    <None Include="Resources\formmastersiswa %281%29.png" />
+    <None Include="Resources\formpenilaian 2.png" />
+    <None Include="Resources\Form Hasil Penilaian %282%29.png" />
+    <None Include="Resources\Form Hasil Penilaian %281%29.png" />
+    <None Include="Resources\form Hitung %284%29.png" />
+    <None Include="Resources\form Hitung %283%29.png" />
+    <None Include="Resources\form Hitung %282%29.png" />
+    <None Include="Resources\form Hitung %281%29.png" />
+    <None Include="Resources\form Hitung.png" />
+    <None Include="Resources\Form Hasil Penilaian.png" />
+    <None Include="Resources\Form Perhitungan &amp; Kriteria.png" />
+    <None Include="Resources\formmastersiswa.png" />
+    <None Include="Resources\formpenilaian %281%291.png" />
+    <None Include="Resources\formpenilaian %281%29.png" />
+    <None Include="Resources\formpenilaian.png" />
+    <None Include="Resources\LOGIN %289%291.png" />
+    <None Include="Resources\LOGIN %289%29.png" />
+    <None Include="Resources\+ %281%29.ico" />
+    <None Include="Resources\Log out.png" />
+    <None Include="Resources\Tool.png" />
+    <None Include="Resources\Align left.png" />
+    <None Include="Resources\Circular-indeterminate progress indicator %281%29.png" />
+    <None Include="Resources\Circular-indeterminate progress indicator.png" />
+    <None Include="Resources\keyboard_filled.png" />
+    <None Include="Resources\LOGIN %288%29.png" />
+    <None Include="Resources\LOGIN %287%291.png" />
+    <None Include="Resources\LOGIN %287%29.png" />
+    <None Include="Resources\person %281%29.png" />
+    <None Include="Resources\person.png" />
+    <None Include="Resources\LOGIN %286%29.png" />
+    <None Include="Resources\LOGIN %285%29.png" />
+    <None Include="Resources\LOGIN %283%29.png" />
+    <None Include="Resources\LOGIN %282%291.png" />
+    <None Include="Resources\LOGIN %282%29.png" />
+    <None Include="Resources\LOGIN %281%29.png" />
+    <None Include="Resources\LOGIN.png" />
+    <None Include="Resources\326868bfe26ca1c048fd56d2c472aa99.jpg" />
+    <None Include="Resources\8179b7c9d89433e4f0986f690c694dbb.jpg" />
+    <None Include="packages.config" />
+    <None Include="Resources\Group 6.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
 </Project>

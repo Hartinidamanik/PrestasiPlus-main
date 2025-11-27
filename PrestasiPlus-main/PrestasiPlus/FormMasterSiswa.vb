@@ -1,6 +1,8 @@
 ﻿Imports System.IO
-Imports System.Data.OleDb
+Imports ClosedXML.Excel
+Imports MySql.Data.MySqlClient
 Imports System.Text
+
 
 Public Class FormMasterSiswa
     Private siswaDAL As New SiswaDAL()
@@ -8,8 +10,10 @@ Public Class FormMasterSiswa
     Private currentId As Integer = 0
 
     Private Sub FormMasterSiswa_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        Me.WindowState = FormWindowState.Maximized
         LoadData()
         ClearForm()
+
     End Sub
 
     Private Sub LoadData()
@@ -160,14 +164,15 @@ Public Class FormMasterSiswa
     ' Supports .xlsx, .xls via OLEDB and .csv via built-in parser.
     ' Expected headers (case-insensitive): NISN, Nama (or Nama Siswa), Kelas, Jurusan, Tahun (or Tahun Ajaran)
     ' =========================================
+    ' =========================================
+    ' IMPORT EXCEL TANPA OLEDB (ClosedXML)
+    ' =========================================
     Private Sub btnImportExcel_Click(sender As Object, e As EventArgs) Handles btnImportExcel.Click
         Dim ofd As New OpenFileDialog()
-        ofd.Filter = "Excel/CSV Files|*.xlsx;*.xls;*.csv"
-        ofd.Title = "Pilih file untuk diimport"
+        ofd.Filter = "Excel Files|*.xlsx;*.xls"
+        ofd.Title = "Pilih file Excel untuk diimport"
 
-        If ofd.ShowDialog() <> DialogResult.OK Then
-            Return
-        End If
+        If ofd.ShowDialog() <> DialogResult.OK Then Return
 
         Dim filePath = ofd.FileName
         If Not File.Exists(filePath) Then
@@ -175,48 +180,41 @@ Public Class FormMasterSiswa
             Return
         End If
 
-        ' Ask user whether to update existing NISN or skip duplicates
-        Dim updateDuplicates As Boolean = (MessageBox.Show("Jika NISN duplikat ditemukan: update record yang ada? (Pilihan 'No' = skip duplicates)", "Duplikat", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes)
+        Dim updateDuplicates As Boolean =
+        (MessageBox.Show("Jika NISN duplikat ditemukan: update record yang ada? (No = skip)",
+                         "Duplikat", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes)
 
         btnImportExcel.Enabled = False
         Try
             Dim dtExcel As DataTable = ReadExcelToDataTable(filePath)
             If dtExcel Is Nothing OrElse dtExcel.Rows.Count = 0 Then
-                MessageBox.Show("File tidak berisi data atau tidak dapat dibaca.", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                MessageBox.Show("File kosong atau format salah.", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 Return
             End If
 
-            ' Map columns (case-insensitive)
+            ' Map kolom
             Dim colMap As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
             For Each c As DataColumn In dtExcel.Columns
                 Dim key = c.ColumnName.Trim()
-                If Not colMap.ContainsKey(key) Then
-                    colMap(key) = c.ColumnName
-                End If
+                If Not colMap.ContainsKey(key) Then colMap(key) = c.ColumnName
             Next
 
-            ' Candidate header names
-            Dim candidatesNISN = New String() {"nisn"}
-            Dim candidatesNama = New String() {"nama", "nama siswa", "nama_siswa"}
-            Dim candidatesKelas = New String() {"kelas"}
-            Dim candidatesJurusan = New String() {"jurusan"}
-            Dim candidatesTahun = New String() {"tahun", "tahun ajaran", "tahun_ajaran"}
-
-            Dim colNISN As String = FindColumnName(colMap.Keys, candidatesNISN)
-            Dim colNama As String = FindColumnName(colMap.Keys, candidatesNama)
-            Dim colKelas As String = FindColumnName(colMap.Keys, candidatesKelas)
-            Dim colJurusan As String = FindColumnName(colMap.Keys, candidatesJurusan)
-            Dim colTahun As String = FindColumnName(colMap.Keys, candidatesTahun)
+            ' Kandidat nama kolom
+            Dim colNISN As String = FindColumnName(colMap.Keys, {"nisn"})
+            Dim colNama As String = FindColumnName(colMap.Keys, {"nama", "nama siswa", "nama_siswa"})
+            Dim colKelas As String = FindColumnName(colMap.Keys, {"kelas"})
+            Dim colJurusan As String = FindColumnName(colMap.Keys, {"jurusan"})
+            Dim colTahun As String = FindColumnName(colMap.Keys, {"tahun", "tahun ajaran", "tahun_ajaran"})
 
             If String.IsNullOrEmpty(colNISN) OrElse String.IsNullOrEmpty(colNama) Then
-                MessageBox.Show("File harus memiliki kolom header NISN dan Nama.", "Format Salah", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show("File harus memiliki kolom NISN dan Nama.", "Format Salah", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
 
-            ' Import rows
+            ' Proses import
             Dim inserted As Integer = 0
-            Dim skipped As Integer = 0
             Dim updated As Integer = 0
+            Dim skipped As Integer = 0
 
             For Each row As DataRow In dtExcel.Rows
                 Try
@@ -226,27 +224,21 @@ Public Class FormMasterSiswa
                         Continue For
                     End If
 
-                    Dim nama = If(Not String.IsNullOrEmpty(colNama) AndAlso colMap.ContainsKey(colNama), row(colMap(colNama)).ToString().Trim(), String.Empty)
-                    Dim kelas = If(Not String.IsNullOrEmpty(colKelas) AndAlso colMap.ContainsKey(colKelas), row(colMap(colKelas)).ToString().Trim(), String.Empty)
-                    Dim jurusan = If(Not String.IsNullOrEmpty(colJurusan) AndAlso colMap.ContainsKey(colJurusan), row(colMap(colJurusan)).ToString().Trim(), String.Empty)
-                    Dim tahun = If(Not String.IsNullOrEmpty(colTahun) AndAlso colMap.ContainsKey(colTahun), row(colMap(colTahun)).ToString().Trim(), String.Empty)
+                    Dim nama = If(Not String.IsNullOrEmpty(colNama), row(colMap(colNama)).ToString().Trim(), "")
+                    Dim kelas = If(Not String.IsNullOrEmpty(colKelas), row(colMap(colKelas)).ToString().Trim(), "")
+                    Dim jurusan = If(Not String.IsNullOrEmpty(colJurusan), row(colMap(colJurusan)).ToString().Trim(), "")
+                    Dim tahun = If(Not String.IsNullOrEmpty(colTahun), row(colMap(colTahun)).ToString().Trim(),
+                               DateTime.Now.Year.ToString() & "/" & (DateTime.Now.Year + 1).ToString())
 
                     If siswaDAL.IsNISNExists(nisn) Then
                         If updateDuplicates Then
-                            ' Find existing siswa and update
                             Dim existing = siswaDAL.Search(nisn).FirstOrDefault()
                             If existing IsNot Nothing Then
                                 existing.NamaSiswa = nama
                                 existing.Kelas = kelas
                                 existing.Jurusan = jurusan
-                                existing.TahunAjaran = If(String.IsNullOrWhiteSpace(tahun), DateTime.Now.Year.ToString() & "/" & (DateTime.Now.Year + 1).ToString(), tahun)
-                                If siswaDAL.Update(existing) Then
-                                    updated += 1
-                                Else
-                                    skipped += 1
-                                End If
-                            Else
-                                skipped += 1
+                                existing.TahunAjaran = tahun
+                                If siswaDAL.Update(existing) Then updated += 1 Else skipped += 1
                             End If
                         Else
                             skipped += 1
@@ -255,12 +247,12 @@ Public Class FormMasterSiswa
                     End If
 
                     Dim siswa As New Siswa() With {
-                        .NISN = nisn,
-                        .NamaSiswa = nama,
-                        .Kelas = kelas,
-                        .Jurusan = jurusan,
-                        .TahunAjaran = If(String.IsNullOrWhiteSpace(tahun), DateTime.Now.Year.ToString() & "/" & (DateTime.Now.Year + 1).ToString(), tahun)
-                    }
+                    .NISN = nisn,
+                    .NamaSiswa = nama,
+                    .Kelas = kelas,
+                    .Jurusan = jurusan,
+                    .TahunAjaran = tahun
+                }
 
                     If siswaDAL.Insert(siswa) Then
                         inserted += 1
@@ -274,16 +266,53 @@ Public Class FormMasterSiswa
             Next
 
             LoadData()
-            MessageBox.Show($"Import selesai. Inserted: {inserted}, Updated: {updated}, Skipped: {skipped}", "Selesai", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            MessageBox.Show($"Import selesai!" & vbCrLf &
+                        $"Inserted: {inserted}" & vbCrLf &
+                        $"Updated: {updated}" & vbCrLf &
+                        $"Skipped: {skipped}",
+                        "Selesai", MessageBoxButtons.OK, MessageBoxIcon.Information)
 
-        Catch oleEx As OleDbException
-            MessageBox.Show("Error reading Excel: " & oleEx.Message & vbCrLf & "Pastikan provider OLEDB (ACE) terpasang untuk .xlsx, atau gunakan file .csv.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
         Catch ex As Exception
-            MessageBox.Show("Error import: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            MessageBox.Show("Error saat import: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
         Finally
             btnImportExcel.Enabled = True
         End Try
     End Sub
+
+
+    Private Function ReadExcelToDataTable(filePath As String) As DataTable
+        Dim dt As New DataTable()
+        Try
+            Using workbook As New XLWorkbook(filePath)
+                Dim ws = workbook.Worksheet(1)
+                Dim firstRowUsed = ws.FirstRowUsed()
+
+                ' Ambil kolom dari baris pertama
+                For Each cell In firstRowUsed.CellsUsed()
+                    dt.Columns.Add(cell.GetString().Trim())
+                Next
+
+                ' Ambil semua baris data setelah header
+                Dim firstDataRow = firstRowUsed.RowBelow()
+                For Each row In ws.RowsUsed()
+                    ' Lewati header row
+                    If row.RowNumber() <= firstRowUsed.RowNumber() Then Continue For
+
+                    Dim dr As DataRow = dt.NewRow()
+                    Dim i As Integer = 0
+                    For Each cell In row.Cells(1, dt.Columns.Count)
+                        dr(i) = cell.GetValue(Of String)().Trim()
+                        i += 1
+                    Next
+                    dt.Rows.Add(dr)
+                Next
+            End Using
+        Catch ex As Exception
+            Throw New Exception("Gagal membaca Excel: " & ex.Message)
+        End Try
+        Return dt
+    End Function
+
 
     Private Function FindColumnName(columns As ICollection(Of String), candidates As String()) As String
         For Each c In candidates
@@ -293,7 +322,7 @@ Public Class FormMasterSiswa
                 End If
             Next
         Next
-        ' fallback: try find partial matches
+        ' fallback: cari yang mirip sebagian
         For Each actual In columns
             For Each c In candidates
                 If actual.IndexOf(c, StringComparison.OrdinalIgnoreCase) >= 0 Then
@@ -304,78 +333,8 @@ Public Class FormMasterSiswa
         Return Nothing
     End Function
 
-    Private Function ReadExcelToDataTable(filePath As String) As DataTable
-        Dim ext = Path.GetExtension(filePath).ToLowerInvariant()
 
-        If ext = ".csv" Then
-            Return ReadCsvToDataTable(filePath)
-        End If
 
-        Dim connString As String = String.Empty
-
-        If ext = ".xlsx" Then
-            connString = $"Provider=Microsoft.ACE.OLEDB.12.0;Data Source={filePath};Extended Properties=""Excel 12.0 Xml;HDR=YES;IMEX=1"";"
-        ElseIf ext = ".xls" Then
-            connString = $"Provider=Microsoft.Jet.OLEDB.4.0;Data Source={filePath};Extended Properties=""Excel 8.0;HDR=YES;IMEX=1"";"
-        Else
-            Throw New Exception("Format file tidak didukung.")
-        End If
-
-        Dim dt As New DataTable()
-        Using conn As New OleDbConnection(connString)
-            conn.Open()
-            Dim schemaTable As DataTable = conn.GetOleDbSchemaTable(OleDbSchemaGuid.Tables, Nothing)
-            If schemaTable Is Nothing OrElse schemaTable.Rows.Count = 0 Then
-                Throw New Exception("Tidak ditemukan sheet pada file Excel.")
-            End If
-
-            ' Take first sheet name and clean quotes if present
-            Dim sheetNameRaw As String = schemaTable.Rows(0)("TABLE_NAME").ToString()
-            Dim sheetName As String = sheetNameRaw
-            If sheetName.StartsWith("'") AndAlso sheetName.EndsWith("'") Then
-                sheetName = sheetName.Substring(1, sheetName.Length - 2)
-            End If
-
-            Dim query As String = $"SELECT * FROM [{sheetName}]"
-            Using cmd As New OleDbCommand(query, conn)
-                Using adapter As New OleDbDataAdapter(cmd)
-                    adapter.Fill(dt)
-                End Using
-            End Using
-        End Using
-
-        Return dt
-    End Function
-
-    Private Function ReadCsvToDataTable(filePath As String) As DataTable
-        Dim dt As New DataTable()
-        Using sr As New StreamReader(filePath, Encoding.Default)
-            Dim headerLine As String = Nothing
-            While Not sr.EndOfStream
-                headerLine = sr.ReadLine()
-                If Not String.IsNullOrWhiteSpace(headerLine) Then Exit While
-            End While
-
-            If headerLine Is Nothing Then Return dt
-
-            Dim headers = ParseCsvLine(headerLine)
-            For Each h In headers
-                dt.Columns.Add(h.Trim())
-            Next
-
-            While Not sr.EndOfStream
-                Dim line = sr.ReadLine()
-                If String.IsNullOrWhiteSpace(line) Then Continue While
-                Dim fields = ParseCsvLine(line)
-                Dim row As DataRow = dt.NewRow()
-                For i As Integer = 0 To Math.Min(fields.Count - 1, dt.Columns.Count - 1)
-                    row(i) = fields(i)
-                Next
-                dt.Rows.Add(row)
-            End While
-        End Using
-        Return dt
-    End Function
 
     ' Simple CSV parser supporting quoted fields
     Private Function ParseCsvLine(line As String) As List(Of String)
@@ -419,5 +378,87 @@ Public Class FormMasterSiswa
             Dim list = siswaDAL.Search(keyword)
             FillDataGridFromList(list)
         End If
+    End Sub
+
+    Private Sub Label6_Click(sender As Object, e As EventArgs)
+        Me.Close()
+    End Sub
+
+
+    Private Sub InputPenilaianToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles InputPenilaianToolStripMenuItem.Click
+        FormPenilaian.Show()
+    End Sub
+
+    Private Sub HitungTOPSISToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles HitungTOPSISToolStripMenuItem.Click
+        FormHitung.Show()
+    End Sub
+
+    Private Sub LihatHasilToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles LihatHasilToolStripMenuItem.Click
+        FormHasil.Show()
+    End Sub
+
+    Private Sub LogoutToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles LogoutToolStripMenuItem.Click
+        FormMain.Show()
+    End Sub
+    Private Sub BackupToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles BackupToolStripMenuItem.Click
+        Try
+            Dim downloadsPath As String = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads")
+            Dim backupFile As String = Path.Combine(downloadsPath, $"Backup_PrestasiPlus_{DateTime.Now:yyyyMMdd_HHmmss}.sql")
+
+            Dim laragonPath As String = "C:\laragon\bin\mysql"
+            Dim dumpExe As String = ""
+            If Directory.Exists(laragonPath) Then
+                For Each d In Directory.GetDirectories(laragonPath)
+                    Dim possiblePath = Path.Combine(d, "bin\mysqldump.exe")
+                    If File.Exists(possiblePath) Then
+                        dumpExe = possiblePath
+                        Exit For
+                    End If
+                Next
+            End If
+
+            If dumpExe = "" Then
+                MessageBox.Show("mysqldump.exe tidak ditemukan di Laragon.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                Exit Sub
+            End If
+
+            Dim psi As New ProcessStartInfo()
+            psi.FileName = dumpExe
+            psi.Arguments = "-u root --databases prestasi_plus"
+            psi.RedirectStandardOutput = True
+            psi.UseShellExecute = False
+            psi.CreateNoWindow = True
+
+            Dim process As New Process()
+            process.StartInfo = psi
+            process.Start()
+
+            Dim output As String = process.StandardOutput.ReadToEnd()
+            process.WaitForExit()
+
+            File.WriteAllText(backupFile, output)
+
+            If process.ExitCode = 0 AndAlso File.Exists(backupFile) Then
+                MessageBox.Show($"Backup berhasil!{vbCrLf}File: {backupFile}", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            Else
+                Throw New Exception("mysqldump gagal.")
+            End If
+
+        Catch ex As Exception
+            MessageBox.Show("Backup gagal: " & ex.Message)
+        End Try
+    End Sub
+
+    Private Sub AboutToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles AboutToolStripMenuItem.Click
+        Dim info As String =
+            "Sistem Pendukung Keputusan (SPK) Penentuan Siswa Berprestasi" & vbCrLf &
+            "Metode: TOPSIS" & vbCrLf &
+            "Versi: 1.0.0" & vbCrLf &
+            "Database: MySQL (Laragon)" & vbCrLf &
+            "Pengembang: Kelompok 2 Bahasa Pemrogramman II" & vbCrLf &
+            "Visual Basic .NET 2022" & vbCrLf &
+            "© 2025 Semua Hak Dilindungi."
+
+        MessageBox.Show(info, "Tentang Aplikasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
     End Sub
 End Class
