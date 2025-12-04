@@ -49,14 +49,16 @@ Aplikasi ini dibuat untuk mempermudah guru, wali kelas, maupun tim penilai prest
 Tampilan aplikasi Prestasi+:
 
 <p align="center">
+   <h4>Halaman Login</h4>
+  <img src="screenshots/Gambar WhatsApp 2025-12-04 pukul 09.13.28_d3b48192.jpg" width="550">
+  <h4>Halaman Home</h4>
+  <img src="screenshots/Gambar WhatsApp 2025-12-04 pukul 09.13.28_82c11edb.jpg" width="550">
   <img src="screenshots/Gambar WhatsApp 2025-12-04 pukul 09.13.28_5b675296.jpg" width="550">
   <img src="screenshots/Gambar WhatsApp 2025-12-04 pukul 09.13.28_659ded4b.jpg" width="550">
-  <img src="screenshots/Gambar WhatsApp 2025-12-04 pukul 09.13.28_82c11edb.jpg" width="550">
   <img src="screenshots/Gambar WhatsApp 2025-12-04 pukul 09.13.28_8473a575.jpg" width="550">
   <img src="screenshots/Gambar WhatsApp 2025-12-04 pukul 09.13.28_97fa1129.jpg" width="550">
   <img src="screenshots/Gambar WhatsApp 2025-12-04 pukul 09.13.28_b18edf0d.jpg" width="550">
   <img src="screenshots/Gambar WhatsApp 2025-12-04 pukul 09.13.28_c02e1d54.jpg" width="550">
-  <img src="screenshots/Gambar WhatsApp 2025-12-04 pukul 09.13.28_d3b48192.jpg" width="550">
 </p>
 
 
